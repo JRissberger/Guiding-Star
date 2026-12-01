@@ -10,6 +10,8 @@ public class StarManager : MonoBehaviour
     private bool isFearless = false;
     public bool IsFearless { get { return isFearless; } set { isFearless = value; } }
 
+    private RespawnManager respawnManager;
+
     private void Start()
     {
         behaviorGraph = GetComponent<BehaviorGraphAgent>();
@@ -19,6 +21,7 @@ public class StarManager : MonoBehaviour
             Debug.LogWarning("Behavior graph was not found!");
         }
 
+        respawnManager = GameObject.Find("LevelManager").GetComponent<RespawnManager>();
     }
 
     /// <summary>
@@ -40,6 +43,11 @@ public class StarManager : MonoBehaviour
         Debug.Log("Star is now " + starCurrentState);
 
         //Enable/disable corresponding display
+    }
+
+    public void StarHit()
+    {
+        respawnManager.Respawn();
     }
 }
 

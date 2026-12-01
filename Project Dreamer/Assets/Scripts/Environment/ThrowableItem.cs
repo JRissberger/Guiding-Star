@@ -100,5 +100,14 @@ public class ThrowableItem : MonoBehaviour
             Land();
             ClearThrown();
         }
+
+        //Was Star hit? Trigger respawn
+        if (collision.gameObject.tag == "Star")
+        {
+            if (collision.gameObject.TryGetComponent<StarManager>(out StarManager manager))
+            {
+                manager.StarHit();
+            }
+        }
     }
 }
