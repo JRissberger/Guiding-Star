@@ -23,6 +23,14 @@ public class LevelManager : MonoBehaviour
         }
     }
 
+    //Re-find Star's behavior graph if Star was destroyed by the respawn system
+    private void Update()
+    {
+        if (_starGraph == null)
+        {
+            _starGraph = GameObject.FindGameObjectWithTag("Star").GetComponent<BehaviorGraphAgent>();
+        }
+    }
     /// <summary>
     /// Turns off the CanWander variable for Star.
     /// </summary>
@@ -56,7 +64,7 @@ public class LevelManager : MonoBehaviour
     /// <summary>
     /// Turns on points in the newOpen array, and turns off points in the newClosed array. Any points not listed are not affected.
     /// </summary>
-    /// <param name="newOpen">New open poitns</param>
+    /// <param name="newOpen">New open points</param>
     /// <param name="newClosed">New closed points</param>
     public void SetWanderPointsActive(int[] newOpen, int[] newClosed)
     {
@@ -72,6 +80,15 @@ public class LevelManager : MonoBehaviour
             {
                 segmentManager.MapSegments[(int)closedPoint].IsActive = false;
             }
+
+            Debug.Log("CHANGING TRIGGER POINTS");
+
+            //Alert Star that they need to reposition, this decreases wander jitter temporarily
+            _starGraph.SetVariableValue("Is Repositioning", true);
+
+            _starGraph.SetVariableValue("Wander Index", newOpen[0]);
+
+            Debug.Log(_starGraph.GetVariable("Is Repositioning", out BlackboardVariable<bool> reposition));
         }
     }
 
@@ -95,5 +112,14 @@ public class LevelManager : MonoBehaviour
                 segmentManager.MapSegments[(int)openPoint].IsActive = true;
             }
         }
+
+        Debug.Log("CHANGING TRIGGER POINTS");
+
+        //Alert Star that they need to reposition, this decreases wander jitter temporarily
+        _starGraph.SetVariableValue("Is Repositioning", true);
+
+        _starGraph.SetVariableValue("Wander Index", onlyOpen[0]);
+
+        Debug.Log(_starGraph.GetVariable("Is Repositioning", out BlackboardVariable<bool> reposition));
     }
 }

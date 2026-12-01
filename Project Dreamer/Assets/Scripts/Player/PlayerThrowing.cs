@@ -52,6 +52,7 @@ public class PlayerThrowing : BaseThrowing
     private List<GameObject> _pickupableItems = new List<GameObject>();
     private GameObject _pickupTarget = null;
 
+
     protected override void Start()
     {
         base.Start();
@@ -72,6 +73,7 @@ public class PlayerThrowing : BaseThrowing
 
     private void Update()
     {
+
         //Aiming and throwing logic
         if (_aimAction.IsPressed())
         {
@@ -85,7 +87,7 @@ public class PlayerThrowing : BaseThrowing
 
                 //Raycast to the clicked point to check for obstructions and range
                 RaycastHit targetInfo;
-                bool targetHit = Physics.Raycast(transform.position, clickedPoint - transform.position, out targetInfo, Mathf.Infinity, _targetableSurfaceMask);
+                bool targetHit = Physics.Raycast(transform.position, clickedPoint - transform.position, out targetInfo, Mathf.Infinity, _targetableSurfaceMask, QueryTriggerInteraction.Ignore);
 
                 Vector3 tryTarget;
                 if (targetHit)
@@ -96,6 +98,8 @@ public class PlayerThrowing : BaseThrowing
                 {
                     tryTarget = clickedPoint;
                 }
+
+                
 
                 //Cylindrical range check
                 Vector2 displacementXZ = new Vector2(tryTarget.x, tryTarget.z) - new Vector2(transform.position.x, transform.position.z);
@@ -135,7 +139,7 @@ public class PlayerThrowing : BaseThrowing
                     }
                     Vector3 clampedPoint = transform.position + (tryTarget - transform.position).normalized * clampedDistance;
                     RaycastHit floorInfo;
-                    bool floorHit = Physics.Raycast(clampedPoint, Vector3.down, out floorInfo, Mathf.Infinity, _targetableSurfaceMask);
+                    bool floorHit = Physics.Raycast(clampedPoint, Vector3.down, out floorInfo, Mathf.Infinity, _targetableSurfaceMask, QueryTriggerInteraction.Ignore);
                     targetPoint = floorInfo.point;
                     targetNormal = floorInfo.normal;
                 }
@@ -162,19 +166,19 @@ public class PlayerThrowing : BaseThrowing
                     }
                     else
                     {
-                        validCurve = CreateThrowCurve(targetPoint, targetNormal);
+                        validCurve = CreateThrowCurve(targetPoint, targetNormal, true);
                     }
 
                     SetThrowMarker(targetPoint, targetNormal, validCurve);
 
                     if (validCurve && _throwAction.WasPressedThisFrame())
                     {
-                        ThrowItem();
+                        ThrowItem(true);
                     }
                 }
                 else
                 {
-                    SetThrowMarker(targetPoint, targetNormal, false);
+                    ResetThrow();
                 }                
             }
             else
@@ -185,6 +189,14 @@ public class PlayerThrowing : BaseThrowing
         else
         {
             ResetThrow();
+        }
+
+        for (int i = _pickupableItems.Count - 1; i >= 0; i--)
+        {
+            if (_pickupableItems[i] == null)
+            {
+                _pickupableItems.RemoveAt(i);
+            }
         }
 
         //Determining the nearest item, to highlight it
@@ -221,36 +233,57 @@ public class PlayerThrowing : BaseThrowing
         //Picking up the highlighted item
         if (_pickupAction.WasPressedThisFrame() && _pickupTarget != null)
         {
-            SetHeldItem(_pickupTarget);
+            if (_pickupTarget.GetComponent<ThrowableItem>())
+            {
+                SetHeldItem(_pickupTarget);
+            }
+            else if (_pickupTarget.GetComponent<InteractableBase>() && _pickupTarget.GetComponent<InteractableBase>().CanInteract)
+            {
+                _pickupTarget.GetComponent<InteractableBase>().Interact();
+            }
+        }
+        else if (_pickupAction.WasPressedThisFrame() && _heldItem != null)
+        {
+            DropItem();
         }
     }
 
     private void SetPickupTarget(GameObject target)
     {
-        if (_pickupTarget != null)
-        {
-            Renderer oldPickupRenderer = _pickupTarget.GetComponent<Renderer>();
-            List<Material> oldPickupMaterials = new List<Material>();
-            oldPickupRenderer.GetSharedMaterials(oldPickupMaterials);
-            oldPickupMaterials.Remove(_pickupHighlightMaterial);
-            oldPickupRenderer.SetSharedMaterials(oldPickupMaterials);
-        }
+        GameObject starItem = FindAnyObjectByType<DreamerThrowing>().GetHeldItem();
 
-        _pickupTarget = target;
-
-        if (_pickupTarget != null)
+        if (starItem == null || target != starItem)
         {
-            Renderer pickupRenderer = _pickupTarget.GetComponent<Renderer>();
-            List<Material> pickupMaterials = new List<Material>();
-            pickupRenderer.GetSharedMaterials(pickupMaterials);
-            pickupMaterials.Add(_pickupHighlightMaterial);
-            pickupRenderer.SetSharedMaterials(pickupMaterials);
+            if (_pickupTarget != null)
+            {
+                Renderer oldPickupRenderer = _pickupTarget.GetComponent<Renderer>();
+                List<Material> oldPickupMaterials = new List<Material>();
+                oldPickupRenderer.GetSharedMaterials(oldPickupMaterials);
+                oldPickupMaterials.Remove(_pickupHighlightMaterial);
+                oldPickupRenderer.SetSharedMaterials(oldPickupMaterials);
+            }
+
+            _pickupTarget = target;
+
+            if (_pickupTarget != null)
+            {
+                Renderer pickupRenderer = _pickupTarget.GetComponent<Renderer>();
+                List<Material> pickupMaterials = new List<Material>();
+                pickupRenderer.GetSharedMaterials(pickupMaterials);
+                pickupMaterials.Add(_pickupHighlightMaterial);
+                pickupRenderer.SetSharedMaterials(pickupMaterials);
+            }
         }
     }
 
     public void AddPickupByCollider(Collider other)
     {
-        if (other.gameObject.GetComponent<ThrowableItem>() != null && other.gameObject != _heldItem)
+        GameObject starItem = FindAnyObjectByType<DreamerThrowing>().GetHeldItem();
+        if (other.gameObject != _heldItem
+            && other.gameObject != starItem
+            && LayerMask.LayerToName(other.gameObject.layer) == "Interactable"
+            && other.gameObject.tag != "Memory"
+            && other.gameObject.tag != "StarInteractOnly")
         {
             _pickupableItems.Add(other.gameObject);
         }
@@ -258,7 +291,9 @@ public class PlayerThrowing : BaseThrowing
 
     public void RemovePickupByCollider(Collider other)
     {
-        if (other.gameObject.GetComponent<ThrowableItem>() != null)
+        if (LayerMask.LayerToName(other.gameObject.layer) == "Interactable"
+            && other.gameObject.tag != "Memory"
+            && other.gameObject.tag != "StarInteractOnly")
         {
             _pickupableItems.Remove(other.gameObject);
         }
@@ -279,7 +314,7 @@ public class PlayerThrowing : BaseThrowing
         _pickupableItems.Remove(item);
         base.SetHeldItem(item);
     }
-
+    
     public override void DropItem()
     {
         _pickupableItems.Add(_heldItem);
@@ -336,7 +371,7 @@ public class PlayerThrowing : BaseThrowing
         _activeMarker.transform.rotation = Quaternion.LookRotation(normal);
     }
 
-    protected override void ThrowItem()
+    protected override void ThrowItem(bool fromHand = true)
     {
         ThrowableItem throwable = _heldItem.GetComponent<ThrowableItem>();
         if (throwable != null)
@@ -344,7 +379,7 @@ public class PlayerThrowing : BaseThrowing
             throwable.QueueLandSound();
         }
 
-        base.ThrowItem();
+        base.ThrowItem(fromHand);
     }
     /// <summary>
     /// Removes the throwing target marker if one exists.

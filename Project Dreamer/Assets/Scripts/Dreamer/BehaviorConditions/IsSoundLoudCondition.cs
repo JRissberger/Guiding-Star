@@ -9,11 +9,19 @@ public partial class IsSoundLoudCondition : Condition
     [SerializeReference] public BlackboardVariable<LastHeardSound> Sound;
     [SerializeReference] public BlackboardVariable<Vector3> TargetPosition;
 
+    private StarManager starManager;
 
     public override bool IsTrue()
     {
-        if (Sound.Value.SoundType == SoundType.Loud)
+        //Get the Star manager
+        starManager = GameObject.GetComponent<StarManager>();
+
+        //Ignore sound if Star's fearless
+        if (Sound.Value.SoundType == SoundType.Loud && !starManager.IsFearless)
         {
+            //Update state
+            starManager.UpdateStar(StarState.Scared);
+
             return true;
         }
 

@@ -1,6 +1,10 @@
+using NUnit.Framework;
 using System.Collections.Generic;
+using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.LowLevelPhysics2D;
 
 public class PlayerCorporeality : MonoBehaviour
 {
@@ -11,11 +15,14 @@ public class PlayerCorporeality : MonoBehaviour
     [SerializeField] private float shadowDistance = 5.0f;
 
     private Material defaultMaterial;
+    public Material starryMat;
 
     private int SHADOW_LAYER = 8;
+    private Phaseable[] phaseables;
 
     private bool hiding = false;
     private float ghostDistance = 0.0f;
+    public float defaultCorporealityDistance = 15f;
     private List<GameObject> touchingShadows = new List<GameObject>();
     private Renderer rend;
     private InputAction hideAction;
@@ -30,6 +37,8 @@ public class PlayerCorporeality : MonoBehaviour
             Debug.LogWarning("PlayerCorporeality script on object " + gameObject.name + " does not have hideMaterial assigned! The player may look strange when hiding in a shadow.");
         }
 
+        phaseables = FindGameObjectsInLayer(7); // Phaseables layer = 7
+
         defaultMaterial = rend.material;
         //TEMPORARY: Use debug key 3 to hide, and debug key 4 to "use" incorporeality
         hideAction = InputSystem.actions.FindAction("Debug 3");
@@ -38,11 +47,6 @@ public class PlayerCorporeality : MonoBehaviour
 
     private void Update()
     {
-        if (hideAction.WasPressedThisFrame() && touchingShadows.Count > 0)
-        {
-            SetHidingInternal(!IsHiding());
-        }
-
         if (debugTestAction.WasPressedThisFrame())
         {
             if (IsCorporeal())
@@ -57,19 +61,21 @@ public class PlayerCorporeality : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
+    public void OnShadowEnter(ShadowTrigger other)
     {
-        if (other.gameObject.layer == SHADOW_LAYER)
-        {
-            touchingShadows.Add(other.gameObject);
-        }
+        touchingShadows.Add(other.gameObject);
+        SetHiding(true);
+        SetIncorporeal(defaultCorporealityDistance);
+        Debug.Log("setting hiding and incorporeal");
     }
 
-    private void OnTriggerExit(Collider other)
+    public void OnShadowExit(ShadowTrigger other)
     {
-        if (other.gameObject.layer == SHADOW_LAYER)
+        touchingShadows.Remove(other.gameObject);
+        if (touchingShadows.Count == 0)
         {
-            touchingShadows.Remove(other.gameObject);
+            SetHiding(false);
+            Debug.Log("monitoring incorporeal distance, vulnerable to sight");
         }
     }
 
@@ -79,11 +85,9 @@ public class PlayerCorporeality : MonoBehaviour
     /// <param name="distance">The total distance the player can move before becoming corporeal again</param>
     public void SetIncorporeal(float distance)
     {
-        if (distance > 0)
-        {
-            ghostDistance = distance;
-            SetCorporealInternal(false);
-        }
+        ghostDistance = distance;
+        gameObject.GetComponent<PlayerThrowing>().DropItem();
+        SetCorporealInternal(false);
     }
 
     /// <summary>
@@ -91,8 +95,8 @@ public class PlayerCorporeality : MonoBehaviour
     /// </summary>
     public void SetCorporeal()
     {
-        ghostDistance = 0;
-        SetCorporealInternal(true);
+        if (!IsHiding())
+            SetCorporealInternal(true);
     }
 
     /// <summary>
@@ -104,6 +108,9 @@ public class PlayerCorporeality : MonoBehaviour
     public void SubtractDistance(float amount)
     {
         ghostDistance -= amount;
+        float transparency = 0.4f + (0.5f - ((ghostDistance / defaultCorporealityDistance) * 0.5f));
+        hideMaterial.color = new Color(rend.material.color.r, rend.material.color.g, rend.material.color.b, transparency);
+
         if (ghostDistance <= 0)
         {
             ghostDistance = 0;
@@ -136,38 +143,79 @@ public class PlayerCorporeality : MonoBehaviour
     /// <param name="corporeal">True for corporeal, false for incorporeal</param>
     private void SetCorporealInternal(bool corporeal)
     {
+        // Turn Specter corporeal, turn Phaseable objects normal
         if (corporeal)
         {
+            Physics.IgnoreLayerCollision(2, 7, false);
+            ghostDistance = 0;
+            hideMaterial.color = new Color(rend.material.color.r, rend.material.color.g, rend.material.color.b, 1f);
 
+            foreach (Phaseable g in phaseables)
+            {
+                g.GetComponent<MeshRenderer>().material = g.original;
+            }
         }
+        // Turn Specter incorporeal, turn Phaseable objects starry
         else
         {
+            Physics.IgnoreLayerCollision(2, 7, true);
+            hideMaterial.color = new Color(rend.material.color.r, rend.material.color.g, rend.material.color.b, 0.4f);
 
+            foreach (Phaseable g in phaseables)
+            {
+                g.GetComponent<MeshRenderer>().material = starryMat;
+            }
         }
     }
 
     /// <summary>
-    /// Updates values based on whether the player is hiding in a shadow.
-    /// Called by public methods when the player starts or finishes hiding.
+    /// Sets whether the player is currently hiding in a shadow.
+    /// Currently this toggles the player's movement, updates the player's renderer,
+    /// and, if the player is becoming hidden, makes them incorporeal.
     /// </summary>
     /// <param name="isHiding">True for hiding, false for not hiding</param>
-    private void SetHidingInternal(bool isHiding)
+    public void SetHiding(bool isHiding)
     {
         //TODO:
         //Currently hiding just disables the player movement script which is a bit janky.
         //At some point we should add a method within movement to disable it more cleanly.
         if (isHiding == true && hiding == false) //Entering a shadow
         {
-            rend.material = hideMaterial;
-            GetComponent<PlayerMovement>().enabled = false;
+            //GetComponent<PlayerMovement>().baseHeight = 0.2f;
+            //rend.material = hideMaterial;
+            //GetComponent<PlayerMovement>().enabled = false;
         }
         else if (isHiding == false && hiding == true) //Leaving a shadow
         {
-            rend.material = defaultMaterial;
-            GetComponent<PlayerMovement>().enabled = true;
-            SetIncorporeal(shadowDistance);
+            //GetComponent<PlayerMovement>().baseHeight = 0.5f;
+            //rend.material = defaultMaterial;
+            //GetComponent<PlayerMovement>().enabled = true;
+            //SetIncorporeal(shadowDistance);
         }
 
         hiding = isHiding;
+    }
+
+    Phaseable[] FindGameObjectsInLayer(int layer)
+    {
+        GameObject[] objects = GameObject.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        List<Phaseable> p = new List<Phaseable>();
+
+        for (int i = 0; i < objects.Length; i++)
+        {
+            if (objects[i].layer == layer)
+            {
+                Phaseable newPhaseable = objects[i].AddComponent<Phaseable>();
+                newPhaseable.original = objects[i].GetComponent<MeshRenderer>().material;
+
+                p.Add(newPhaseable);
+            }
+        }
+        if (p.Count == 0)
+        {
+            Debug.Log("No phaseables found");
+            return null;
+        }
+        return p.ToArray();
     }
 }
