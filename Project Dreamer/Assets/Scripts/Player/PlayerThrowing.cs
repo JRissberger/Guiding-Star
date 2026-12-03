@@ -312,7 +312,17 @@ public class PlayerThrowing : BaseThrowing
     public override void SetHeldItem(GameObject item)
     {
         _pickupableItems.Remove(item);
+
+        PlayerCorporeality pCorp = GetComponent<PlayerCorporeality>();
+        if (!pCorp.IsCorporeal() && !pCorp.IsHiding())
+            pCorp.SetCorporeal();
+
         base.SetHeldItem(item);
+
+        if (pCorp.IsHiding())
+        {
+            DropItem();
+        }
     }
     
     public override void DropItem()
