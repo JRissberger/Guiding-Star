@@ -173,7 +173,7 @@ public class RespawnManager : MonoBehaviour
         //TODO: Change this to be less hardcoded, and probably go through LevelManager's methods for doing this
         for (int i = 0; i < _mapSegmentManager.MapSegments.Count; i++)
         {
-            if (i <= 4)
+            if (i <= 3)
             {
                 _mapSegmentManager.MapSegments[i].IsActive = true;
             }
