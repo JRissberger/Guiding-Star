@@ -1976,9 +1976,6 @@ PrefabInstance:
       addedObject: {fileID: 2001949060103826342}
     - targetCorrespondingSourceObject: {fileID: 2838333684643830531, guid: 52fa487eaf3b4b040a1d2f796b1e5741, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3836181853999653596}
-    - targetCorrespondingSourceObject: {fileID: 2838333684643830531, guid: 52fa487eaf3b4b040a1d2f796b1e5741, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1454738024826329390}
   m_SourcePrefab: {fileID: 100100000, guid: 52fa487eaf3b4b040a1d2f796b1e5741, type: 3}
 --- !u!1 &1935704889309645767 stripped
@@ -1994,22 +1991,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1935704889309645767}
   m_Mesh: {fileID: 0}
---- !u!114 &3836181853999653596
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1935704889309645767}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 23ce130f5d067c449bda2e967c937483, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightHazard
-  _lightKillTime: 0.5
-  lightFog: {fileID: 0}
-  isActive: 1
-  IsOnStar: 1
 --- !u!64 &1454738024826329390
 MeshCollider:
   m_ObjectHideFlags: 0
