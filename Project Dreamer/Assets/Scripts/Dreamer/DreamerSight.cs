@@ -19,11 +19,23 @@ public class DreamerSight : MonoBehaviour
 
     //Layers to check for sight
     [SerializeField] private LayerMask sightLayers;
-    
+
+    //Is the player currently visible?
+    private bool playerInCone = false;
+    private GameObject player;
+    private bool seesPlayer = false;
+    public bool SeesPlayer { get { return seesPlayer; } }
 
     //When a trigger enter is recognized, check for item tag, then check raycast to see if item is behind wall
     private void OnTriggerEnter(Collider other)
     {
+        //Is this the player?
+        if (other.gameObject.CompareTag("Player"))
+        {
+            playerInCone = true;
+            player = other.gameObject;
+        }
+
         //Ignore the item if it's not on the interactable layer
         /* Using a bit shift to compare an object's layer to the layer mask
          * If the return is 0, the object's layer isn't on the layer mask
@@ -78,6 +90,11 @@ public class DreamerSight : MonoBehaviour
             triggeredItems.Remove(other.gameObject);
             scares.Remove(other.gameObject);
         }
+        else if (other.CompareTag("Player"))
+        {
+            playerInCone = false;
+            seesPlayer = false;
+        }
     }
 
     private void Update()
@@ -98,7 +115,6 @@ public class DreamerSight : MonoBehaviour
         Vector3 target = item.GetComponent<Collider>().bounds.center;
         if (Physics.Linecast(transform.position, target, out RaycastHit hit, LayerMask.GetMask("Barriers", "Phaseable", "Interactable")))
         {
-
             if (hit.transform.gameObject == item)
             {
                 return true;
@@ -138,6 +154,19 @@ public class DreamerSight : MonoBehaviour
             {
                 visibleItems.Remove(item);
                 scares.Remove(item);
+            }
+        }
+
+        //Run player check
+        if (playerInCone)
+        {
+            if (CheckIfVisible(player))
+            {
+                seesPlayer = true;
+            }
+            else
+            {
+                seesPlayer = false;
             }
         }
     }
