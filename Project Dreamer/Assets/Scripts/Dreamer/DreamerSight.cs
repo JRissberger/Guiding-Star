@@ -121,7 +121,7 @@ public class DreamerSight : MonoBehaviour
         Vector3 target = item.GetComponent<Collider>().bounds.center;
 
 
-        if (Physics.Linecast(transform.position, target, out RaycastHit hit, LayerMask.GetMask("Barriers", "Phaseable", "Interactable", "Ignore Raycast")))
+        if (Physics.Linecast(transform.position, target, out RaycastHit hit, LayerMask.GetMask("Barriers", "Phaseable", "Interactable", "Player")))
         {
             if (hit.transform.gameObject == item)
             {
