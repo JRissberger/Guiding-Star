@@ -28,8 +28,8 @@ public class ThrowableItem : MonoBehaviour
     private bool _makeLandingSound = false;
     private SoundManager _soundManager;
 
-    private bool heldByStar = false;
-    public bool HeldByStar { set { heldByStar = value; } }
+    private bool heldByPlayer = false;
+    public bool HeldByPlayer { get { return heldByPlayer;  } set { heldByPlayer = value; } }
 
     private void Start()
     {
@@ -53,7 +53,6 @@ public class ThrowableItem : MonoBehaviour
     /// </summary>
     public void ClearThrown()
     {
-        heldByStar = false;
         _isMidThrow = false;
         _makeLandingSound = false;
     }
@@ -106,13 +105,16 @@ public class ThrowableItem : MonoBehaviour
         }
 
         //Was Star hit? Trigger respawn
-        if (collision.gameObject.tag == "Star" && !heldByStar)
+        if (collision.gameObject.tag == "Star" && heldByPlayer)
         {
             if (collision.gameObject.TryGetComponent<StarManager>(out StarManager manager))
             {
-                heldByStar = false;
+                heldByPlayer = false;
                 manager.StarHit();
             }
         }
+
+        //Placed out here for a landing that doesn't hit star, as otherwise this may not be reached with the reset.
+        heldByPlayer = false;
     }
 }
