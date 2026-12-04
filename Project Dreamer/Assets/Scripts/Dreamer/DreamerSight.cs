@@ -26,6 +26,12 @@ public class DreamerSight : MonoBehaviour
     private bool seesPlayer = false;
     public bool SeesPlayer { get { return seesPlayer; } }
 
+    private void Start()
+    {
+        player = GameObject.Find("Player");
+        Debug.Log(player.name);
+    }
+
     //When a trigger enter is recognized, check for item tag, then check raycast to see if item is behind wall
     private void OnTriggerEnter(Collider other)
     {
@@ -34,10 +40,6 @@ public class DreamerSight : MonoBehaviour
         if (other.gameObject.CompareTag("Player"))
         {
             playerInCone = true;
-
-            //Since playertank's transform doesn't actually move, get the child Player object that does (used for linecast checks) 
-            player = other.gameObject.transform.Find("Player").gameObject;
-            Debug.Log(player);
         }
 
         //Ignore the item if it's not on the interactable layer
@@ -113,27 +115,19 @@ public class DreamerSight : MonoBehaviour
     /// </summary>
     /// <param name="item">The item being checked</param>
     /// <returns></returns>
-    private Boolean CheckIfVisible(GameObject item, bool isPlayer = false)
+    private Boolean CheckIfVisible(GameObject item)
     {
         //Using collider as target since the pivot can be offset
-            //Exception for player due to setup
-        Vector3 target = item.transform.position;
-        if (!isPlayer)
-        {
-            target = item.GetComponent<Collider>().bounds.center;
-        }
+        Vector3 target = item.GetComponent<Collider>().bounds.center;
 
-        if (Physics.Linecast(transform.position, target, out RaycastHit hit, LayerMask.GetMask("Barriers", "Phaseable", "Interactable")))
+
+        if (Physics.Linecast(transform.position, target, out RaycastHit hit, LayerMask.GetMask("Barriers", "Phaseable", "Interactable", "Ignore Raycast")))
         {
             if (hit.transform.gameObject == item)
             {
                 return true;
             }
 
-        }
-        else
-        {
-            Debug.Log("no hit");
         }
 
         return false;
@@ -175,15 +169,14 @@ public class DreamerSight : MonoBehaviour
         //Run player check
         if (playerInCone)
         {
-            //if (CheckIfVisible(player, true))
-            //{
-            //    seesPlayer = true;
-            //}
-            //else
-            //{
-            //    Debug.Log("player isn't visible");
-            //    seesPlayer = true;
-            //}
+            if (CheckIfVisible(player))
+            {
+                seesPlayer = true;
+            }
+            else
+            {
+                seesPlayer = true;
+            }
         }
     }
 
