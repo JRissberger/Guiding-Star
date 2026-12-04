@@ -35,6 +35,10 @@ public partial class PickUpItemAction : Action
             throwing.SetHeldItem(Item.Value);
             HoldingItem.Value = true;
             HeldItem.Value = Item.Value;
+
+            //Item knows if it's held by star for collision purposes
+            Item.Value.GetComponent<ThrowableItem>().HeldByStar = true;
+
             return Status.Success;
         }
 
