@@ -37,6 +37,8 @@ public class PlayerCorporeality : MonoBehaviour
             Debug.LogWarning("PlayerCorporeality script on object " + gameObject.name + " does not have hideMaterial assigned! The player may look strange when hiding in a shadow.");
         }
 
+        hideMaterial.color = new Color(rend.material.color.r, rend.material.color.g, rend.material.color.b, 1.0f);
+
         phaseables = FindGameObjectsInLayer(7); // Phaseables layer = 7
 
         defaultMaterial = rend.material;
