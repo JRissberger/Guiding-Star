@@ -1111,6 +1111,11 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!20 &21845694 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 4598583334906875494, guid: 081e5a1bd72c2c649a81eef83b267fdd, type: 3}
+  m_PrefabInstance: {fileID: 200355515}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &23383732
 GameObject:
   m_ObjectHideFlags: 0
@@ -72725,7 +72730,11 @@ PrefabInstance:
     - target: {fileID: 1454738024826329390, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 2095049703}
+    - target: {fileID: 1464308456844028892, guid: bb9934900d715764f8c802848abb3c09, type: 3}
+      propertyPath: camera
+      value: 
+      objectReference: {fileID: 21845694}
     - target: {fileID: 1613341020354931227, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -72737,7 +72746,7 @@ PrefabInstance:
     - target: {fileID: 2001949060103826342, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_Mesh
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 2095049703}
     - target: {fileID: 2020740646325358495, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -72790,6 +72799,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3855927452027711667, guid: bb9934900d715764f8c802848abb3c09, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4020546669365002494, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -72804,7 +72817,7 @@ PrefabInstance:
       objectReference: {fileID: 2095049703}
     - target: {fileID: 4166080002745964636, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_VersionIndex
-      value: 2537
+      value: 2699
       objectReference: {fileID: 0}
     - target: {fileID: 4686643905650777502, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_Mesh
@@ -72870,6 +72883,14 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 1038237404}
+    - target: {fileID: 8767501356585075704, guid: bb9934900d715764f8c802848abb3c09, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9022139959348630031, guid: bb9934900d715764f8c802848abb3c09, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9070504727302982313, guid: bb9934900d715764f8c802848abb3c09, type: 3}
       propertyPath: m_IsActive
       value: 0

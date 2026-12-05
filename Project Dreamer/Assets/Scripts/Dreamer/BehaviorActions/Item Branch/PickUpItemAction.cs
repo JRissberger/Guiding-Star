@@ -35,6 +35,7 @@ public partial class PickUpItemAction : Action
             throwing.SetHeldItem(Item.Value);
             HoldingItem.Value = true;
             HeldItem.Value = Item.Value;
+
             return Status.Success;
         }
 
