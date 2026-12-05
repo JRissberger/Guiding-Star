@@ -20,7 +20,7 @@ public partial class IsSoundLoudCondition : Condition
         if (Sound.Value.SoundType == SoundType.Loud && !starManager.IsFearless)
         {
             //Update state
-            starManager.UpdateStar(StarState.Scared);
+            starManager.UpdateStar(StarState.Startled);
 
             return true;
         }

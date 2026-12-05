@@ -50,7 +50,7 @@ public class StarManager : MonoBehaviour
 
         respawnManager = GameObject.Find("LevelManager").GetComponent<RespawnManager>();
 
-        //DisableDisplays();
+        DisableDisplays();
     }
 
     private void LateUpdate()
@@ -88,11 +88,12 @@ public class StarManager : MonoBehaviour
         //Check Star's current state
         Debug.Log("Star is now " + starCurrentState);
 
-        //DisableDisplays();
+        DisableDisplays();
         
         //Enable current state display if applicable
         if (stateDisplays.ContainsKey(starCurrentState))
         {
+            Debug.Log(stateDisplays[starCurrentState]);
             stateDisplays[starCurrentState].SetActive(true);
         }
 
