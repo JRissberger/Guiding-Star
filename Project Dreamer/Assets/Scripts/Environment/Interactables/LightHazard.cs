@@ -31,7 +31,7 @@ public class LightHazard : MonoBehaviour
 
     //References player
     private GameObject player;
-    private PlayerCorporeality playerCorporeality;
+    //private PlayerCorporeality playerCorporeality;
 
     private void Start()
     {
@@ -54,7 +54,7 @@ public class LightHazard : MonoBehaviour
         {
             //Reference to player
             player = other.gameObject;
-            playerCorporeality = other.gameObject.GetComponent<PlayerCorporeality>();
+            //playerCorporeality = other.gameObject.GetComponent<PlayerCorporeality>();
             _playerInLight = true;
             _storedPlayerInstance = other.gameObject;
         }
@@ -79,7 +79,7 @@ public class LightHazard : MonoBehaviour
         }
 
         //Extra checks are run if this is a light on Star, to account for their light cone mesh potentially clipping through a wall
-        if (_playerInLight && IsOnStar && !playerCorporeality.IsHiding())
+        if (_playerInLight && IsOnStar/* && !playerCorporeality.IsHiding()*/)
         {
             RaycastHit hit;
 
@@ -108,7 +108,7 @@ public class LightHazard : MonoBehaviour
         }
 
         //Standard light, calculate normally without linecast
-        else if (_playerInLight && !playerCorporeality.IsHiding())
+        else if (_playerInLight /*&& !playerCorporeality.IsHiding()*/)
         {
             _inLightTimer += Time.deltaTime;
 
@@ -126,7 +126,7 @@ public class LightHazard : MonoBehaviour
     /// </summary>
     private void KillPlayer()
     {
-        RespawnManager.Instance.Respawn();
+        //RespawnManager.Instance.Respawn();
     }
 
     /// <summary>
