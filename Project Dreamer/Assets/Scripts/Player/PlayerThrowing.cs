@@ -223,7 +223,11 @@ public class PlayerThrowing : BaseThrowing
                 }
             }
 
-            if (_pickupTarget != nearestItem)
+            if (GetComponent<PlayerCorporeality>().IsHiding())
+            {
+                SetPickupTarget(null);
+            }
+            else if (_pickupTarget != nearestItem)
             {
                 SetPickupTarget(nearestItem);
             }

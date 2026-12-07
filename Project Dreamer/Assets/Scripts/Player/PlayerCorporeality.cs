@@ -37,6 +37,8 @@ public class PlayerCorporeality : MonoBehaviour
             Debug.LogWarning("PlayerCorporeality script on object " + gameObject.name + " does not have hideMaterial assigned! The player may look strange when hiding in a shadow.");
         }
 
+        hideMaterial.color = new Color(rend.material.color.r, rend.material.color.g, rend.material.color.b, 1.0f);
+
         phaseables = FindGameObjectsInLayer(7); // Phaseables layer = 7
 
         defaultMaterial = rend.material;
@@ -146,7 +148,8 @@ public class PlayerCorporeality : MonoBehaviour
         // Turn Specter corporeal, turn Phaseable objects normal
         if (corporeal)
         {
-            Physics.IgnoreLayerCollision(2, 7, false);
+            Physics.IgnoreLayerCollision(12, 7, false); //Player & Phasable layers
+            Physics.IgnoreLayerCollision(12, 10, false); //Player & Interactable layers
             ghostDistance = 0;
             hideMaterial.color = new Color(rend.material.color.r, rend.material.color.g, rend.material.color.b, 1f);
 
@@ -158,7 +161,8 @@ public class PlayerCorporeality : MonoBehaviour
         // Turn Specter incorporeal, turn Phaseable objects starry
         else
         {
-            Physics.IgnoreLayerCollision(2, 7, true);
+            Physics.IgnoreLayerCollision(12, 7, true); //Player & Phasable layers
+            Physics.IgnoreLayerCollision(12, 10, true); //Player & Interactable layers
             hideMaterial.color = new Color(rend.material.color.r, rend.material.color.g, rend.material.color.b, 0.4f);
 
             foreach (Phaseable g in phaseables)
