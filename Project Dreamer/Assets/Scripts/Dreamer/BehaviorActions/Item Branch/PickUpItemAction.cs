@@ -35,11 +35,23 @@ public partial class PickUpItemAction : Action
         //If the above didn't pass, check if the distance is <= range + 1
         if (distance > PickupRange.Value && distance <= (PickupRange.Value + 1))
         {
-            //Sample position to check if the target is off the navmesh
-                //0.25 is used for the radius since the area between the wall and the bounds is pretty small. May tweak further!
-            if (!NavMesh.SamplePosition(Item.Value.transform.position, out NavMeshHit hit, 0.25f, NavMesh.AllAreas))
+            //This effectively will allow for a pickup in any case unless the item is on the mesh but out of range,
+                //in which case Star should move closer to it. 
+          
+            //Sample position
+            if (NavMesh.SamplePosition(Item.Value.transform.position, out NavMeshHit hit, 0.5f, NavMesh.AllAreas))
             {
-                Debug.Log("Item is off navmesh!");
+                //If the positions don't match, item isn't on mesh
+                if (Item.Value.transform.position != hit.position)
+                {
+                    PickUp(throwing);
+                    return Status.Success;
+                }
+            }
+
+            //Item is far off mesh, pick up
+            else
+            {
                 PickUp(throwing);
                 return Status.Success;
             }
