@@ -52,7 +52,8 @@ public class PlayerThrowing : BaseThrowing
     private List<GameObject> _pickupableItems = new List<GameObject>();
     private GameObject _pickupTarget = null;
 
-
+    //Used to track whether a dropped item is being thrown, since the timing of resetting a value differs
+    private bool beingThrown = false;
     protected override void Start()
     {
         base.Start();
@@ -73,6 +74,8 @@ public class PlayerThrowing : BaseThrowing
 
     private void Update()
     {
+        //TODO: may be able to reset beingthrown here
+        beingThrown = false;
 
         //Aiming and throwing logic
         if (_aimAction.IsPressed())
@@ -220,7 +223,11 @@ public class PlayerThrowing : BaseThrowing
                 }
             }
 
-            if (_pickupTarget != nearestItem)
+            if (GetComponent<PlayerCorporeality>().IsHiding())
+            {
+                SetPickupTarget(null);
+            }
+            else if (_pickupTarget != nearestItem)
             {
                 SetPickupTarget(nearestItem);
             }
@@ -312,11 +319,38 @@ public class PlayerThrowing : BaseThrowing
     public override void SetHeldItem(GameObject item)
     {
         _pickupableItems.Remove(item);
+
+        PlayerCorporeality pCorp = GetComponent<PlayerCorporeality>();
+        if (!pCorp.IsCorporeal() && !pCorp.IsHiding())
+            pCorp.SetCorporeal();
+
         base.SetHeldItem(item);
+
+        //This item's being held by the player, mark it as such (for collision checks later)
+        item.GetComponent<ThrowableItem>().HeldByPlayer = true;
+        Debug.Log(item.GetComponent<ThrowableItem>().HeldByPlayer);
+        if (pCorp.IsHiding())
+        {
+            DropItem();
+        }
     }
     
     public override void DropItem()
     {
+        
+        //This needs to be reset if being dropped by hand, but otherwise will be reset later on land
+        if (!beingThrown)
+        {
+            if (_heldItem)
+            {
+                _heldItem.GetComponent<ThrowableItem>().HeldByPlayer = false;
+            }
+        }
+        else
+        {
+            Debug.Log("Item being thrown, hold onto held by player value!");
+        }
+
         _pickupableItems.Add(_heldItem);
         base.DropItem();
     }
@@ -379,7 +413,11 @@ public class PlayerThrowing : BaseThrowing
             throwable.QueueLandSound();
         }
 
+        beingThrown = true;
         base.ThrowItem(fromHand);
+        
+
+        Debug.Log("Held by player? " + throwable.HeldByPlayer);
     }
     /// <summary>
     /// Removes the throwing target marker if one exists.
