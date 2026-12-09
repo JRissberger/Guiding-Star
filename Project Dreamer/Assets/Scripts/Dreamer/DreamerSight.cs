@@ -23,13 +23,14 @@ public class DreamerSight : MonoBehaviour
     //Is the player currently visible?
     private bool playerInCone = false;
     private GameObject player;
+    private PlayerCorporeality corporeality;
     private bool seesPlayer = false;
     public bool SeesPlayer { get { return seesPlayer; } }
 
     private void Start()
     {
         player = GameObject.Find("Player");
-        Debug.Log(player.name);
+        corporeality = player.GetComponent<PlayerCorporeality>();
     }
 
     //When a trigger enter is recognized, check for item tag, then check raycast to see if item is behind wall
@@ -169,13 +170,13 @@ public class DreamerSight : MonoBehaviour
         //Run player check
         if (playerInCone)
         {
-            if (CheckIfVisible(player))
+            if (CheckIfVisible(player) && corporeality.IsCorporeal())
             {
                 seesPlayer = true;
             }
             else
             {
-                seesPlayer = true;
+                seesPlayer = false;
             }
         }
     }
