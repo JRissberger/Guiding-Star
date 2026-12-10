@@ -155,11 +155,11 @@ public class Memory : MonoBehaviour
 
         }
 
-        //Re enable star's behavior tree
-        star.GetComponent<StarManager>().ToggleBehavior();
-
         //Return camera to its previous position
         GameObject.Find("CameraManager").GetComponent<CameraManager>().ReturnFromMemory();
+
+        //Re enable star's behavior tree
+        star.GetComponent<StarManager>().ToggleBehavior();
 
         //Destroy memory
         Destroy(this.gameObject);
