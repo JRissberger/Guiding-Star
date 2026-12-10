@@ -29,7 +29,7 @@ public class CameraController : MonoBehaviour
     public List<Knot> knots = new List<Knot>();
 
 
-    void Start()
+    void Awake()
     {
         spline = this.GetComponent<CinemachineSplineDolly>();
         cam = this.GetComponent<CinemachineCamera>();
@@ -37,6 +37,7 @@ public class CameraController : MonoBehaviour
         timeToMove = defaultTime;
         foreach (UnityEngine.Splines.DataPoint<CinemachineSplineDollyLookAtTargets.Item> i in cam.GetComponent<CinemachineSplineDollyLookAtTargets>().Targets)
         {
+            print(i);
             knots.Add(i.Value.LookAt.gameObject.GetComponentInParent<Knot>());
         }
         
@@ -122,7 +123,9 @@ public class CameraController : MonoBehaviour
         }
         else
         {
-            player.GetComponent<PlayerMovement>().SetToTransitioningSpeed(true);
+            Debug.LogError(player);
+            PlayerMovement playMove = player.GetComponent<PlayerMovement>();
+            //playMove.SetToTransitioningSpeed(true);
             startPos = spline.CameraPosition;
             if (t >= 0)
                 timeToMove = t;
