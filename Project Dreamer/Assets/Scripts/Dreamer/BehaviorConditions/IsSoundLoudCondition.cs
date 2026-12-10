@@ -16,17 +16,31 @@ public partial class IsSoundLoudCondition : Condition
         //Get the Star manager
         starManager = GameObject.GetComponent<StarManager>();
 
-        //Ignore sound if Star's fearless
-        if (Sound.Value.SoundType == SoundType.Loud && !starManager.IsFearless)
+        if (Sound.Value)
         {
-            //Update state
-            starManager.UpdateStar(StarState.Startled);
+            //Ignore sound if Star's fearless
+            if (Sound.Value.SoundType == SoundType.Loud && !starManager.IsFearless)
+            {
+                //Update state
+                starManager.UpdateStar(StarState.Startled);
+                
+                return true;
+            }
 
-            return true;
+            //Update target sound location, used to navigate to
+            TargetPosition.Value = Sound.Value.Location;
         }
+        ////Ignore sound if Star's fearless
+        //if (Sound.Value && Sound.Value.SoundType == SoundType.Loud && !starManager.IsFearless)
+        //{
+        //    //Update state
+        //    starManager.UpdateStar(StarState.Startled);
+
+        //    return true;
+        //}
 
         //Update target sound location, used to navigate to
-        TargetPosition.Value = Sound.Value.Location;
+        //TargetPosition.Value = Sound.Value.Location;
         return false;
     }
 
