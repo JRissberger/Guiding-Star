@@ -121,6 +121,18 @@ public class DreamerSight : MonoBehaviour
         //Using collider as target since the pivot can be offset
         Vector3 target = item.GetComponent<Collider>().bounds.center;
 
+        //Special check for player to avoid hitting a held item
+        if (item == player)
+        {
+            if (Physics.Linecast(transform.position, target, out RaycastHit hitPlayer, LayerMask.GetMask("Barriers", "Phaseable", "Player")))
+            {
+                if (hitPlayer.transform.gameObject == item)
+                {
+                    return true;
+                }
+
+            }
+        }
 
         if (Physics.Linecast(transform.position, target, out RaycastHit hit, LayerMask.GetMask("Barriers", "Phaseable", "Interactable", "Player")))
         {

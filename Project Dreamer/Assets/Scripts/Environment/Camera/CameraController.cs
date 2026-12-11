@@ -123,7 +123,6 @@ public class CameraController : MonoBehaviour
         }
         else
         {
-            Debug.LogError(player);
             PlayerMovement playMove = player.GetComponent<PlayerMovement>();
             //playMove.SetToTransitioningSpeed(true);
             startPos = spline.CameraPosition;

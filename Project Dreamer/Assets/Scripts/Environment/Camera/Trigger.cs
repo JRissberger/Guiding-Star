@@ -51,8 +51,6 @@ public class Trigger : MonoBehaviour
 
                 float time = t.timeToMoveForward;
                 if (t.knot < knot) { time = t.timeToMoveForward; }
-                Debug.LogError(t.knot);
-                Debug.LogError(camera);
 
                 camera.MoveTo(t.knot, time);
                 break;
