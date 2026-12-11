@@ -1,8 +1,6 @@
-using Unity.Cinemachine;
 using UnityEngine;
 using System.Collections.Generic;
-using UnityEngine.Splines;
-using Unity.VisualScripting;
+using System;
 
 public class Trigger : MonoBehaviour
 {
@@ -20,6 +18,10 @@ public class Trigger : MonoBehaviour
             forwardMovement = this.transform.forward;
 
         camera = GameObject.Find("CinemachineCamera").GetComponent<CameraController>();
+        if (camera == null )
+        {
+            Debug.LogError("Camera is not being properly defined in the camera trigger!");
+        }
     }
 
     /*private void OnTriggerEnter(Collider other)
@@ -49,6 +51,7 @@ public class Trigger : MonoBehaviour
 
                 float time = t.timeToMoveForward;
                 if (t.knot < knot) { time = t.timeToMoveForward; }
+
                 camera.MoveTo(t.knot, time);
                 break;
             }
